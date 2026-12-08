@@ -1,0 +1,89 @@
+{
+ "versiune": 1,
+ "disciplina": "Proiectare cu microprocesoare (PM)",
+ "an": "2026-2027",
+ "actualizat": "08.12.2026 22:43",
+ "iteratii": 100000,
+ "sare": "uHe7QU1wY3m1gVrs3Zym0Q==",
+ "coloane": [
+  {
+   "eticheta": "L1",
+   "detalii": "S3",
+   "grup": "Laborator",
+   "sesiune": true,
+   "tinut": false
+  },
+  {
+   "eticheta": "L2",
+   "detalii": "S5",
+   "grup": "Laborator",
+   "sesiune": true,
+   "tinut": false
+  },
+  {
+   "eticheta": "L3",
+   "detalii": "S7",
+   "grup": "Laborator",
+   "sesiune": true,
+   "tinut": false
+  },
+  {
+   "eticheta": "L4",
+   "detalii": "S9",
+   "grup": "Laborator",
+   "sesiune": true,
+   "tinut": false
+  },
+  {
+   "eticheta": "L5",
+   "detalii": "S11",
+   "grup": "Laborator",
+   "sesiune": true,
+   "tinut": false
+  },
+  {
+   "eticheta": "Test",
+   "detalii": "",
+   "grup": "Laborator",
+   "sesiune": false,
+   "tinut": false
+  },
+  {
+   "eticheta": "Recuperări",
+   "detalii": "",
+   "grup": "Laborator",
+   "sesiune": false,
+   "tinut": false
+  },
+  {
+   "eticheta": "Nota finală laborator",
+   "detalii": "round(0.3 * nota_tema + 0.7 * nota_test + bonus)",
+   "grup": "Laborator",
+   "sesiune": false,
+   "tinut": false
+  },
+  {
+   "eticheta": "Prezențe",
+   "detalii": "",
+   "grup": "Proiect",
+   "sesiune": false,
+   "tinut": false
+  },
+  {
+   "eticheta": "Stadiu intermediar",
+   "detalii": "",
+   "grup": "Proiect",
+   "sesiune": false,
+   "tinut": false
+  },
+  {
+   "eticheta": "Nota finală proiect",
+   "detalii": "",
+   "grup": "Proiect",
+   "sesiune": false,
+   "tinut": false
+  }
+ ],
+ "intrari": {},
+ "profesor": null
+}

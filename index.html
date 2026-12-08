@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1e40af">
+<title>Prezențe PM</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #fff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+    --accent: #1e40af; --accent-soft: #e0e7ff;
+    --ok: #15803d; --ok-soft: #dcfce7; --bad: #b91c1c; --bad-soft: #fee2e2;
+    --warn: #a16207; --warn-soft: #fef3c7; --none: #94a3b8; --none-soft: #f1f5f9;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --card: #111a2e; --text: #e2e8f0; --muted: #94a3b8; --line: #1e293b;
+      --accent: #93b4ff; --accent-soft: #1e2a4a;
+      --ok: #4ade80; --ok-soft: #12321f; --bad: #f87171; --bad-soft: #3b1515;
+      --warn: #facc15; --warn-soft: #3a2f0b; --none: #64748b; --none-soft: #1a2336;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  .wrap.lat { max-width: 1200px; }
+  header { margin: 8px 0 20px; }
+  header .tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 99px; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 10px 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=password], input[type=search] {
+    width: 100%; font-size: 17px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--text); outline: none; margin-bottom: 14px;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); margin: -2px 0 16px; font-weight: 400; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+  button {
+    width: 100%; font: inherit; font-weight: 600; font-size: 17px; padding: 13px; border: 0; border-radius: 10px;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) { button { color: #0b1120; } }
+  button:disabled { opacity: .6; cursor: progress; }
+  button.sec { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .msg { padding: 12px 14px; border-radius: 10px; font-size: 15px; margin-top: 14px; }
+  .msg.err { background: var(--bad-soft); color: var(--bad); }
+  .msg.info { background: var(--accent-soft); color: var(--accent); }
+  .hidden { display: none !important; }
+
+  .stud h2 { font-size: 20px; margin: 0 0 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 96px; }
+  .chip b { display: block; font-size: 20px; line-height: 1.1; }
+  .chip span { font-size: 12px; color: var(--muted); }
+  .grp h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row .l b { font-weight: 600; }
+  .row .l small { display: block; color: var(--muted); font-size: 13px; }
+  .row .r { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; text-align: right; }
+  .row.final { background: var(--accent-soft); margin: 6px -10px 0; padding: 11px 10px; border-radius: 10px; border-top: 0; }
+  .b { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .b.ok { background: var(--ok-soft); color: var(--ok); }
+  .b.bad { background: var(--bad-soft); color: var(--bad); }
+  .b.warn { background: var(--warn-soft); color: var(--warn); }
+  .b.none { background: var(--none-soft); color: var(--none); }
+  .b.raw { background: var(--none-soft); color: var(--text); }
+  .nota { font-size: 15px; font-weight: 700; min-width: 2ch; }
+  .foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+  .foot a { color: var(--muted); }
+
+  /* vedere profesor */
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .bar input { margin: 0; flex: 1 1 220px; }
+  .bar button { width: auto; padding: 11px 16px; font-size: 15px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tbl { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); max-height: 75vh; }
+  table { border-collapse: separate; border-spacing: 0; font-size: 14px; width: 100%; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--card); font-size: 12px; color: var(--muted); z-index: 1; }
+  th small { display: block; font-weight: 400; }
+  td:first-child, th:first-child { position: sticky; left: 0; background: var(--card); text-align: left; z-index: 2; }
+  th:first-child { z-index: 3; }
+  td.n { font-weight: 600; }
+  td .sm { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+</style>
+</head>
+<body>
+
+<!-- ============ STUDENT ============ -->
+<div class="wrap" id="vStudent">
+  <header>
+    <span class="tag" id="anUniv">PM</span>
+    <h1>Proiectare cu microprocesoare</h1>
+    <p class="sub">Verifică-ți prezențele, punctajele și notele</p>
+  </header>
+
+  <form class="card" id="fStudent" autocomplete="on">
+    <label for="iNume">Nume de familie</label>
+    <input type="text" id="iNume" name="family-name" autocomplete="family-name" autocapitalize="words" spellcheck="false" required placeholder="ex. Popescu">
+    <label for="iMatricol">Număr matricol</label>
+    <input type="text" id="iMatricol" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="ex. LM12345">
+    <label class="check"><input type="checkbox" id="iTine"> Ține-mă minte pe acest dispozitiv</label>
+    <button type="submit" id="bCauta">Verifică</button>
+    <div class="msg err hidden" id="mStudent" role="alert"></div>
+  </form>
+
+  <div id="rez" aria-live="polite"></div>
+
+  <p class="foot">
+    <span id="actualizat"></span><br>
+    <a href="#profesor">Acces profesor</a>
+  </p>
+</div>
+
+<!-- ============ PROFESOR ============ -->
+<div class="wrap hidden" id="vProf">
+  <header>
+    <span class="tag">Profesor</span>
+    <h1>Situație prezențe PM</h1>
+    <p class="sub" id="profSub"></p>
+  </header>
+
+  <form class="card" id="fProf">
+    <label for="iParola">Parolă</label>
+    <input type="password" id="iParola" autocomplete="current-password" required>
+    <button type="submit" id="bProf">Deschide</button>
+    <div class="msg err hidden" id="mProf" role="alert"></div>
+  </form>
+
+  <div id="profDate" class="hidden">
+    <div class="stats" id="profStats"></div>
+    <div class="bar">
+      <input type="search" id="iFiltru" placeholder="Caută după nume sau matricol">
+      <button type="button" class="sec" id="bCsv">Descarcă CSV</button>
+    </div>
+    <div class="tbl"><table id="tProf"></table></div>
+  </div>
+
+  <p class="foot"><a href="#">← Înapoi la căutare</a></p>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let DATE = null, FISE_PROF = null;
+
+/* ---------- normalizare: identică cu export_date.py ---------- */
+const faraDiacritice = (s) => s.normalize("NFD").replace(/\p{Mn}/gu, "");
+const normNume = (s) => faraDiacritice(s).toLowerCase().replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
+const normMatricol = (s) => faraDiacritice(s).replace(/\s+/g, "").toUpperCase();
+
+/* ---------- criptografie (Web Crypto) ---------- */
+const dinB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+async function deriva(secret) {
+  const baza = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveBits"]);
+  const biti = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: dinB64(DATE.sare), iterations: DATE.iteratii }, baza, 512));
+  const cheie = await crypto.subtle.importKey("raw", biti.slice(0, 32), "AES-GCM", false, ["decrypt"]);
+  const idx = hex(await crypto.subtle.digest("SHA-256", biti.slice(32))).slice(0, 32);
+  return { cheie, idx };
+}
+
+async function decripteaza(cheie, bloc) {
+  const clar = await crypto.subtle.decrypt({ name: "AES-GCM", iv: dinB64(bloc.iv) }, cheie, dinB64(bloc.ct));
+  return JSON.parse(new TextDecoder().decode(clar));
+}
+
+/* ---------- interpretarea valorilor ---------- */
+const PREZENT = ["p", "prezent", "da", "1", "x", "v", "+", "✓", "✔", "y"];
+const ABSENT = ["a", "abs", "absent", "nu", "0", "-", "n"];
+const MOTIVAT = ["m", "mot", "motivat", "s", "scutit"];
+
+function prezenta(v) {
+  const t = (v || "").trim().toLowerCase();
+  if (!t) return { cls: "none", txt: "—", stare: null };
+  if (PREZENT.includes(t)) return { cls: "ok", txt: "Prezent", stare: true };
+  if (ABSENT.includes(t)) return { cls: "bad", txt: "Absent", stare: false };
+  if (MOTIVAT.includes(t)) return { cls: "warn", txt: "Motivat", stare: null };
+  return { cls: "raw", txt: v, stare: null };
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eFinal = (c) => /^nota final/i.test(c.eticheta);
+
+function rezumat(f) {
+  const cols = DATE.coloane;
+  let total = 0, prez = 0;
+  cols.forEach((c, i) => {
+    if (!c.sesiune || c.tinut === false) return;
+    total++;
+    if (prezenta(f.prezente[i]).stare === true) prez++;
+  });
+  const finale = cols.map((c, i) => ({ c, v: f.note[i] || f.prezente[i] })).filter((x) => eFinal(x.c) && x.v);
+  return { total, prez, finale };
+}
+
+/* ---------- vederea student ---------- */
+function afiseazaStudent(f) {
+  const cols = DATE.coloane;
+  const r = rezumat(f);
+  let h = `<section class="card stud">
+    <h2>${esc(f.nume)}</h2><p class="sub">Nr. matricol ${esc(f.matricol)}</p>
+    <div class="chips">
+      <div class="chip"><b>${r.prez}/${r.total}</b><span>prezențe la laboratoarele ținute</span></div>
+      ${r.finale.map((x) => `<div class="chip"><b>${esc(x.v)}</b><span>${esc(x.c.eticheta.replace(/^Nota finală\s*/i, "Nota "))}</span></div>`).join("")}
+    </div></section>`;
+
+  const grupuri = [...new Set(cols.map((c) => c.grup))];
+  for (const g of grupuri) {
+    h += `<section class="card grp"><h3>${esc(g || "Altele")}</h3>`;
+    cols.forEach((c, i) => {
+      if (c.grup !== g) return;
+      const p = f.prezente[i], n = f.note[i];
+      let dreapta;
+      const pr = prezenta(p);
+      if (c.sesiune || ["ok", "bad", "warn"].includes(pr.cls)) {
+        dreapta = `<span class="b ${pr.cls}">${esc(pr.txt)}</span>` + (n ? `<span class="nota">${esc(n)}</span>` : "");
+      } else {
+        const vals = [...new Set([n, p].filter(Boolean))];
+        dreapta = vals.length ? vals.map((v) => `<span class="nota">${esc(v)}</span>`).join(" · ") : `<span class="b none">—</span>`;
+      }
+      const detalii = c.sesiune && c.detalii ? `Săpt. ${c.detalii.replace(/^S/, "")}` : c.detalii;
+      h += `<div class="row${eFinal(c) ? " final" : ""}"><div class="l"><b>${esc(c.eticheta)}</b>${detalii ? `<small>${esc(detalii)}</small>` : ""}</div><div class="r">${dreapta}</div></div>`;
+    });
+    h += `</section>`;
+  }
+  h += `<button type="button" class="sec" id="bAltul">Caută alt student</button>`;
+  $("rez").innerHTML = h;
+  $("fStudent").classList.add("hidden");
+  $("bAltul").onclick = () => {
+    $("rez").innerHTML = "";
+    $("fStudent").classList.remove("hidden");
+    $("iNume").focus();
+  };
+}
+
+async function cautaStudent(e) {
+  e.preventDefault();
+  const m = $("mStudent");
+  m.classList.add("hidden");
+  const nume = normNume($("iNume").value), matricol = normMatricol($("iMatricol").value);
+  if (!nume || !matricol) return;
+  $("bCauta").disabled = true; $("bCauta").textContent = "Se caută…";
+  try {
+    // încearcă numele așa cum a fost scris, apoi doar primul cuvânt (dacă s-a scris și prenumele)
+    const variante = [...new Set([nume, nume.split(" ")[0]])];
+    for (const v of variante) {
+      const { cheie, idx } = await deriva(v + "|" + matricol);
+      if (DATE.intrari[idx]) {
+        const f = await decripteaza(cheie, DATE.intrari[idx]);
+        if ($("iTine").checked) localStorage.setItem("pm-student", JSON.stringify({ n: $("iNume").value, m: $("iMatricol").value }));
+        else localStorage.removeItem("pm-student");
+        afiseazaStudent(f);
+        return;
+      }
+    }
+    m.textContent = "Nu am găsit nicio fișă pentru aceste date. Verifică numele de familie (ca în catalog) și numărul matricol.";
+    m.classList.remove("hidden");
+  } catch (err) {
+    m.textContent = "A apărut o eroare: " + err.message;
+    m.classList.remove("hidden");
+  } finally {
+    $("bCauta").disabled = false; $("bCauta").textContent = "Verifică";
+  }
+}
+
+/* ---------- vederea profesor ---------- */
+async function deschideProf(e) {
+  e.preventDefault();
+  const m = $("mProf");
+  m.classList.add("hidden");
+  $("bProf").disabled = true;
+  try {
+    if (!DATE.profesor) throw new Error("Vederea profesor nu a fost generată (export fără parolă).");
+    const { cheie } = await deriva("profesor|" + $("iParola").value);
+    FISE_PROF = await decripteaza(cheie, DATE.profesor).catch(() => { throw new Error("Parolă greșită."); });
+    sessionStorage.setItem("pm-prof", "1");
+    $("fProf").classList.add("hidden");
+    $("profDate").classList.remove("hidden");
+    afiseazaProf();
+  } catch (err) {
+    m.textContent = err.message;
+    m.classList.remove("hidden");
+  } finally {
+    $("bProf").disabled = false;
+  }
+}
+
+function afiseazaProf() {
+  const cols = DATE.coloane, fise = FISE_PROF;
+  const sesiuni = cols.map((c, i) => ({ c, i })).filter((x) => x.c.sesiune);
+  $("profStats").innerHTML =
+    `<div class="chip"><b>${fise.length}</b><span>studenți</span></div>` +
+    sesiuni.map(({ c, i }) => {
+      const p = fise.filter((f) => prezenta(f.prezente[i]).stare === true).length;
+      return `<div class="chip"><b>${p}</b><span>prezenți ${esc(c.eticheta)}</span></div>`;
+    }).join("");
+
+  const filtru = normNume($("iFiltru").value);
+  const vizibile = fise.filter((f) => !filtru || normNume(f.nume).includes(filtru) || normNume(f.matricol).includes(filtru));
+
+  let h = `<thead><tr><th>Student</th>${cols.map((c) => `<th>${esc(c.eticheta)}${c.sesiune && c.detalii ? `<small>${esc(c.detalii)}</small>` : ""}</th>`).join("")}<th>Prezențe lab</th></tr></thead><tbody>`;
+  for (const f of vizibile) {
+    const r = rezumat(f);
+    h += `<tr><td class="n">${esc(f.nume)}<span class="sm">${esc(f.matricol || "fără matricol")}</span></td>`;
+    cols.forEach((c, i) => {
+      const p = f.prezente[i], n = f.note[i];
+      const pr = prezenta(p);
+      if (c.sesiune || ["ok", "bad", "warn"].includes(pr.cls)) {
+        h += `<td><span class="b ${pr.cls}">${esc(pr.cls === "ok" ? "P" : pr.cls === "bad" ? "A" : pr.txt)}</span>${n ? ` <b>${esc(n)}</b>` : ""}</td>`;
+      } else {
+        h += `<td>${esc([...new Set([n, p].filter(Boolean))].join(" · ") || "—")}</td>`;
+      }
+    });
+    h += `<td><b>${r.prez}/${r.total}</b></td></tr>`;
+  }
+  if (!vizibile.length) h += `<tr><td colspan="${cols.length + 2}">Niciun rezultat.</td></tr>`;
+  $("tProf").innerHTML = h + "</tbody>";
+}
+
+function descarcaCsv() {
+  const cols = DATE.coloane;
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const linii = [["Nume", "Nr. matricol", ...cols.flatMap((c) => [c.eticheta + " (prezență)", c.eticheta + " (notă)"])].map(q).join(";")];
+  for (const f of FISE_PROF) linii.push([f.nume, f.matricol, ...cols.flatMap((_, i) => [f.prezente[i], f.note[i]])].map(q).join(";"));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + linii.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = `Prezente_PM_${DATE.an || ""}.csv`;
+  a.click();
+}
+
+/* ---------- navigare și pornire ---------- */
+function ruta() {
+  const prof = location.hash === "#profesor";
+  $("vStudent").classList.toggle("hidden", prof);
+  $("vProf").classList.toggle("hidden", !prof);
+  $("vProf").classList.toggle("lat", prof);
+  if (prof && !FISE_PROF) $("iParola").focus();
+}
+
+async function porneste() {
+  window.addEventListener("hashchange", ruta);
+  ruta();
+  $("fStudent").addEventListener("submit", cautaStudent);
+  $("fProf").addEventListener("submit", deschideProf);
+  $("iFiltru").addEventListener("input", afiseazaProf);
+  $("bCsv").addEventListener("click", descarcaCsv);
+
+  const salvat = JSON.parse(localStorage.getItem("pm-student") || "null");
+  if (salvat) { $("iNume").value = salvat.n; $("iMatricol").value = salvat.m; $("iTine").checked = true; }
+
+  if (!window.crypto || !crypto.subtle) {
+    $("mStudent").textContent = "Pagina trebuie deschisă prin https:// pentru a funcționa.";
+    $("mStudent").classList.remove("hidden");
+    return;
+  }
+  try {
+    const r = await fetch("data.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    DATE = await r.json();
+    $("anUniv").textContent = "PM · " + (DATE.an || "");
+    $("actualizat").textContent = "Date actualizate la " + DATE.actualizat;
+    $("profSub").textContent = (DATE.an ? "An univ. " + DATE.an + " · " : "") + "actualizat " + DATE.actualizat;
+    if (!Object.keys(DATE.intrari).length) {
+      $("rez").innerHTML = `<div class="msg info">Situația nu a fost încă publicată. Revino mai târziu.</div>`;
+    }
+  } catch (err) {
+    $("mStudent").textContent = "Nu am putut încărca datele (" + err.message + ").";
+    $("mStudent").classList.remove("hidden");
+    $("bCauta").disabled = true;
+  }
+}
+porneste();
+</script>
+</body>
+</html>
