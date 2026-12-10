@@ -90,9 +90,16 @@
   th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
   th { position: sticky; top: 0; background: var(--card); font-size: 12px; color: var(--muted); z-index: 1; }
   th small { display: block; font-weight: 400; }
-  td:first-child, th:first-child { position: sticky; left: 0; background: var(--card); text-align: left; z-index: 2; }
-  th:first-child { z-index: 3; }
+  td:first-child, thead tr:first-child th:first-child { position: sticky; left: 0; background: var(--card); text-align: left; z-index: 2; }
+  thead tr:first-child th:first-child { z-index: 3; }
   td.n { font-weight: 600; }
+  /* antet pe două rânduri: zona (Laborator / Proiect) deasupra coloanelor ei */
+  th.gh { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; }
+  th.gh.g0 { background: var(--accent-soft); color: var(--accent); }
+  th.gh.g1 { background: var(--warn-soft); color: var(--warn); }
+  th.z0 { box-shadow: inset 0 -3px 0 var(--accent); }
+  th.z1 { box-shadow: inset 0 -3px 0 var(--warn); }
+  th.gs, td.gs { border-left: 2px solid var(--none); }
   td .sm { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
 </style>
 </head>
@@ -313,23 +320,50 @@ function afiseazaProf() {
   const filtru = normNume($("iFiltru").value);
   const vizibile = fise.filter((f) => !filtru || normNume(f.nume).includes(filtru) || normNume(f.matricol).includes(filtru));
 
-  let h = `<thead><tr><th>Student</th>${cols.map((c) => `<th>${esc(c.eticheta)}${c.sesiune && c.detalii ? `<small>${esc(c.detalii)}</small>` : ""}</th>`).join("")}<th>Prezențe lab</th></tr></thead><tbody>`;
+  // ordinea de afișare: coloanele din Excel, plus „Prezențe lab” calculată, pusă în zona Laborator
+  // înaintea notei finale de laborator (dacă nu există, la sfârșitul zonei care are sesiunile de laborator)
+  const ordine = cols.map((c, i) => ({ i, grup: c.grup }));
+  const grupLab = (cols.find((c) => c.sesiune) || {}).grup ?? "";
+  let poz = ordine.findIndex((o) => o.grup === grupLab && /^nota final/.test(normNume(cols[o.i].eticheta)));
+  if (poz < 0) poz = ordine.map((o) => o.grup).lastIndexOf(grupLab) + 1;
+  ordine.splice(poz, 0, { i: -1, grup: grupLab });
+  const zone = [];
+  ordine.forEach((o, k) => {
+    if (!zone.length || zone[zone.length - 1].grup !== o.grup) zone.push({ grup: o.grup, n: 0 });
+    zone[zone.length - 1].n++;
+    o.z = zone.length - 1;
+    o.gs = k === 0 || ordine[k - 1].grup !== o.grup;
+  });
+  const cl = (o) => (o.gs ? " gs" : "");
+
+  let h = `<thead><tr><th rowspan="2">Student</th>${zone.map((z, k) =>
+    `<th class="gh g${k % 2} gs" colspan="${z.n}">${esc(z.grup || "—")}</th>`).join("")}</tr><tr>${ordine.map((o) => {
+      if (o.i < 0) return `<th class="z${o.z % 2}${cl(o)}">Prezențe lab</th>`;
+      const c = cols[o.i];
+      return `<th class="z${o.z % 2}${cl(o)}">${esc(c.eticheta)}${c.sesiune && c.detalii ? `<small>${esc(c.detalii)}</small>` : ""}</th>`;
+    }).join("")}</tr></thead><tbody>`;
   for (const f of vizibile) {
     const r = rezumat(f);
     h += `<tr><td class="n">${esc(f.nume)}<span class="sm">${esc(f.matricol || "fără matricol")}</span></td>`;
-    cols.forEach((c, i) => {
+    ordine.forEach((o) => {
+      const td = `<td${o.gs ? ' class="gs"' : ""}>`;
+      if (o.i < 0) { h += `${td}<b>${r.prez}/${r.total}</b></td>`; return; }
+      const i = o.i, c = cols[i];
       const p = f.prezente[i], n = f.note[i];
       const pr = prezenta(p);
       if (c.sesiune || ["ok", "bad", "warn"].includes(pr.cls)) {
-        h += `<td><span class="b ${pr.cls}">${esc(pr.cls === "ok" ? "P" : pr.cls === "bad" ? "A" : pr.txt)}</span>${n ? ` <b>${esc(n)}</b>` : ""}</td>`;
+        h += `${td}<span class="b ${pr.cls}">${esc(pr.cls === "ok" ? "P" : pr.cls === "bad" ? "A" : pr.txt)}</span>${n ? ` <b>${esc(n)}</b>` : ""}</td>`;
       } else {
-        h += `<td>${esc([...new Set([n, p].filter(Boolean))].join(" · ") || "—")}</td>`;
+        h += `${td}${esc([...new Set([n, p].filter(Boolean))].join(" · ") || "—")}</td>`;
       }
     });
-    h += `<td><b>${r.prez}/${r.total}</b></td></tr>`;
+    h += `</tr>`;
   }
-  if (!vizibile.length) h += `<tr><td colspan="${cols.length + 2}">Niciun rezultat.</td></tr>`;
+  if (!vizibile.length) h += `<tr><td colspan="${ordine.length + 1}">Niciun rezultat.</td></tr>`;
   $("tProf").innerHTML = h + "</tbody>";
+  // al doilea rând de antet rămâne lipit sub primul la derulare
+  const [r1, r2] = $("tProf").tHead.rows;
+  for (const th of r2.cells) th.style.top = r1.offsetHeight + "px";
 }
 
 function descarcaCsv() {
